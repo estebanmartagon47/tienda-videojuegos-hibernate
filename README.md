@@ -1,62 +1,59 @@
-# 🎮 Tienda de videojuegos · Persistencia con Hibernate
+# 🎮 Video Game Store · Persistence with Hibernate
 
 ![Java](https://img.shields.io/badge/Java-22-ED8B00?logo=openjdk&logoColor=white)
 ![Hibernate](https://img.shields.io/badge/Hibernate-6.6-59666C?logo=hibernate&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8%2B-4479A1?logo=mysql&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-build-C71A36?logo=apachemaven&logoColor=white)
 
-Aplicación de consola en Java que gestiona el catálogo de videojuegos de una tienda y lo guarda en MySQL usando **Hibernate** como ORM (mapeo objeto-relacional). Implementa el CRUD completo (crear, leer, actualizar y eliminar) mapeando la entidad con **anotaciones JPA**, sin ficheros `.hbm.xml`.
+A Java console application that manages a video game store's catalogue and persists it to MySQL using **Hibernate** as the ORM (object-relational mapping) layer. It implements full CRUD (create, read, update, delete) with the entity mapped through **JPA annotations**, with no `.hbm.xml` mapping files.
 
-> Práctica del **Tema 3: Herramientas de mapeo objeto-relacional (Hibernate)** del módulo *Acceso a Datos*, 2.º CFGS Desarrollo de Aplicaciones Web, Studium FP.
+## Table of contents
 
-## Contenido
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Data model](#data-model)
+- [CRUD operations](#crud-operations)
+- [Getting started](#getting-started)
+- [Sample run](#sample-run)
+- [Design decisions](#design-decisions)
+- [Author](#author)
 
-- [Tecnologías](#tecnologías)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Modelo de datos](#modelo-de-datos)
-- [Operaciones CRUD](#operaciones-crud)
-- [Puesta en marcha](#puesta-en-marcha)
-- [Ejemplo de ejecución](#ejemplo-de-ejecución)
-- [Decisiones de diseño](#decisiones-de-diseño)
-- [Autor](#autor)
+## Tech stack
 
-## Tecnologías
-
-| Tecnología | Versión | Uso |
+| Technology | Version | Purpose |
 | --- | --- | --- |
-| Java (JDK) | 22 | Lenguaje |
-| Hibernate ORM (`hibernate-core`) | 6.6.22.Final | Persistencia y mapeo objeto-relacional |
-| Jakarta Persistence (JPA) | incluida en Hibernate | Anotaciones de mapeo |
-| MySQL Connector/J | 9.1.0 | Driver JDBC |
-| MySQL Server | 8 o superior | Base de datos |
-| Maven | — | Gestión del proyecto y dependencias |
-| Eclipse IDE | 2026-09 | Desarrollo |
+| Java (JDK) | 22 | Language |
+| Hibernate ORM (`hibernate-core`) | 6.6.22.Final | Persistence and object-relational mapping |
+| Jakarta Persistence (JPA) | bundled with Hibernate | Mapping annotations |
+| MySQL Connector/J | 9.1.0 | JDBC driver |
+| MySQL Server | 8+ | Database |
+| Maven | — | Build and dependency management |
 
-## Estructura del proyecto
+## Project structure
 
 ```
 .
-├── pom.xml                         # Configuración de Maven y dependencias
-├── tienda_videojuegos.sql          # Script de la base de datos, la tabla y el usuario
+├── pom.xml                         # Maven configuration and dependencies
+├── tienda_videojuegos.sql          # Database, table and user creation script
 └── src/main/
     ├── java/es/studium/tienda/
-    │   ├── Videojuegos.java        # Entidad (POJO) mapeada con anotaciones JPA
-    │   ├── VideojuegosManager.java # Operaciones CRUD con Hibernate
-    │   └── Principal.java          # Programa de prueba (main)
+    │   ├── Videojuegos.java        # Entity (POJO) mapped with JPA annotations
+    │   ├── VideojuegosManager.java # CRUD operations using Hibernate
+    │   └── Principal.java          # Demo entry point (main)
     └── resources/
-        └── hibernate.cfg.xml       # Conexión a MySQL y clases mapeadas
+        └── hibernate.cfg.xml       # MySQL connection and mapped classes
 ```
 
-## Modelo de datos
+## Data model
 
-La clase `Videojuegos` se corresponde con la tabla `videojuegos` de la base de datos `tienda_videojuegos`:
+The `Videojuegos` entity maps to the `videojuegos` table in the `tienda_videojuegos` database:
 
-| Atributo Java | Columna | Tipo SQL | Restricciones |
+| Java field | Column | SQL type | Constraints |
 | --- | --- | --- | --- |
-| `int idVideojuego` | `idVideojuego` | `INT` | Clave primaria, `AUTO_INCREMENT` |
-| `String titulo` | `titulo` | `VARCHAR(100)` | `NOT NULL` |
-| `String plataforma` | `plataforma` | `VARCHAR(50)` | `NOT NULL` |
-| `double precio` | `precio` | `DOUBLE` | `NOT NULL` |
+| `int idVideojuego` | `idVideojuego` | `INT` | Primary key, `AUTO_INCREMENT` |
+| `String titulo` (title) | `titulo` | `VARCHAR(100)` | `NOT NULL` |
+| `String plataforma` (platform) | `plataforma` | `VARCHAR(50)` | `NOT NULL` |
+| `double precio` (price) | `precio` | `DOUBLE` | `NOT NULL` |
 
 ```java
 @Entity
@@ -73,42 +70,42 @@ public class Videojuegos {
 }
 ```
 
-## Operaciones CRUD
+## CRUD operations
 
-Todas están en `VideojuegosManager`:
+All operations live in `VideojuegosManager`:
 
-| Método | Operación | Hibernate | SQL generado |
+| Method | Operation | Hibernate API | Generated SQL |
 | --- | --- | --- | --- |
 | `crear(Videojuegos v)` | Create | `persist()` | `INSERT` |
-| `leerTodos()` | Read | HQL `FROM Videojuegos` | `SELECT` |
-| `leerPorId(int id)` | Read | `get()` | `SELECT … WHERE` |
+| `leerTodos()` | Read all | HQL `FROM Videojuegos` | `SELECT` |
+| `leerPorId(int id)` | Read by id | `get()` | `SELECT … WHERE` |
 | `actualizar(Videojuegos v)` | Update | `merge()` | `UPDATE` |
-| `actualizarPrecio(int id, double precio)` | Update | `get()` + *dirty checking* | `UPDATE` |
+| `actualizarPrecio(int id, double precio)` | Update price | `get()` + dirty checking | `UPDATE` |
 | `eliminar(Videojuegos v)` | Delete | `get()` + `remove()` | `DELETE` |
 
-Las operaciones que modifican datos se ejecutan dentro de una transacción (`commit()` si todo va bien, `rollback()` si hay un error) y siempre cierran la sesión en un bloque `finally`.
+Every write runs inside a transaction (`commit()` on success, `rollback()` on any exception), and the session is always closed in a `finally` block.
 
-## Puesta en marcha
+## Getting started
 
-### Requisitos
+### Prerequisites
 
-- JDK 22 (o ajustar `maven.compiler.source`/`target` en `pom.xml` a tu versión)
-- MySQL Server en `localhost:3306`
-- Maven, o un IDE con soporte Maven (Eclipse, IntelliJ IDEA)
+- JDK 22 (or set `maven.compiler.source`/`target` in `pom.xml` to your version)
+- MySQL Server running on `localhost:3306`
+- Maven, or an IDE with Maven support (Eclipse, IntelliJ IDEA)
 
-### 1. Crear la base de datos
+### 1. Create the database
 
-Ejecuta el script como `root` (por ejemplo, desde MySQL Workbench):
+Run the script as `root` (for example from MySQL Workbench):
 
 ```bash
 mysql -u root -p < tienda_videojuegos.sql
 ```
 
-Crea la base de datos `tienda_videojuegos`, la tabla `videojuegos` y el usuario `hibernateUser` con permisos solo sobre esa base de datos.
+This creates the `tienda_videojuegos` database, the `videojuegos` table and a `hibernateUser` account with privileges limited to that database.
 
-### 2. Revisar la conexión
+### 2. Check the connection settings
 
-Los datos de conexión están en `src/main/resources/hibernate.cfg.xml`. Si usas otro usuario o contraseña, cámbialos ahí:
+Connection details are in `src/main/resources/hibernate.cfg.xml`. Change them if you use a different user or password:
 
 ```xml
 <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/tienda_videojuegos</property>
@@ -116,20 +113,20 @@ Los datos de conexión están en `src/main/resources/hibernate.cfg.xml`. Si usas
 <property name="hibernate.connection.password">Studium2025#</property>
 ```
 
-> Las credenciales del repositorio son de un entorno local de prácticas. En un proyecto real irían en variables de entorno, fuera del control de versiones.
+> These credentials belong to a local development environment. In production they would be supplied through environment variables and kept out of version control.
 
-### 3. Ejecutar
+### 3. Run
 
-- **Eclipse:** *File → Import → Maven → Existing Maven Projects*, selecciona la carpeta del proyecto y ejecuta `Principal.java` (*Run As → Java Application*).
-- **Terminal:**
+- **Eclipse:** *File → Import → Maven → Existing Maven Projects*, select the project folder and run `Principal.java` (*Run As → Java Application*).
+- **Command line:**
 
   ```bash
   mvn compile exec:java -Dexec.mainClass="es.studium.tienda.Principal"
   ```
 
-## Ejemplo de ejecución
+## Sample run
 
-`Principal` crea tres videojuegos, los lista, busca uno por id, pone su precio a 99.99 €, modifica otro con `merge()`, elimina el tercero y muestra el listado final:
+`Principal` creates three games, lists them, looks one up by id, sets its price to €99.99, updates another one with `merge()`, deletes the third and prints the final list (console messages are in Spanish):
 
 ```
 CREADO -> 1 - The Legend of Zelda: Tears of the Kingdom - Nintendo Switch - 59.99 €
@@ -145,19 +142,18 @@ LISTADO DE VIDEOJUEGOS (2):
    2 - Gran Turismo 7 - 25th Anniversary - PS5 - 69.99 €
 ```
 
-| Consola (SQL generado por Hibernate) | Estado final de la tabla |
+| Console (SQL generated by Hibernate) | Final state of the table |
 | --- | --- |
-| ![Consola: actualización del precio](docs/capturas/consola-update-precio.jpg) | ![Tabla videojuegos tras el CRUD](docs/capturas/bd-resultado-final.jpg) |
+| ![Console: price update](docs/capturas/consola-update-precio.jpg) | ![videojuegos table after the CRUD run](docs/capturas/bd-resultado-final.jpg) |
 
-## Decisiones de diseño
+## Design decisions
 
-- **Mapeo con anotaciones JPA** (`@Entity`, `@Table`, `@Id`, `@GeneratedValue`, `@Column`) en lugar de ficheros `.hbm.xml`: el mapeo vive junto al código y es el enfoque estándar actual.
-- **Una única `SessionFactory`** para toda la aplicación: crearla es costoso, así que se crea una vez y cada operación abre una `Session` ligera.
-- **Gestión de transacciones con `rollback()`** ante cualquier excepción, para no dejar la base de datos a medias.
-- **`hbm2ddl.auto = update`**: Hibernate respeta la tabla creada con el script y conserva los datos entre ejecuciones.
-- **Usuario de base de datos con mínimos privilegios** (`hibernateUser`), limitado a `tienda_videojuegos`, en lugar de `root`.
+- **JPA annotation mapping** (`@Entity`, `@Table`, `@Id`, `@GeneratedValue`, `@Column`) instead of `.hbm.xml` files: the mapping lives next to the code and follows the current standard.
+- **A single `SessionFactory`** for the whole application: it is expensive to build, so it is created once and each operation opens a lightweight `Session`.
+- **Transaction handling with `rollback()`** on any exception, so the database is never left half-updated.
+- **`hbm2ddl.auto = update`**: Hibernate keeps the table created by the script and preserves data between runs.
+- **Least-privilege database user** (`hibernateUser`), restricted to `tienda_videojuegos`, instead of `root`.
 
-## Autor
+## Author
 
 **Esteban Martagón Ávalos** · [@estebanmartagon47](https://github.com/estebanmartagon47)
-2.º CFGS Desarrollo de Aplicaciones Web (dual) · Studium Formación Profesional
