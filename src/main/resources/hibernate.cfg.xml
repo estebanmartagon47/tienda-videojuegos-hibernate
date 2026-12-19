@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+  "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+  "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+  <session-factory>
+    <!-- Conexión a MySQL -->
+    <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+    <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/tienda_videojuegos</property>
+    <property name="hibernate.connection.username">hibernateUser</property>
+    <property name="hibernate.connection.password">Studium2025#</property>
+
+    <!-- Mostrar por consola el SQL que genera Hibernate -->
+    <property name="show_sql">true</property>
+    <property name="hibernate.format_sql">true</property>
+
+    <!-- update: usa la tabla que ya creamos y no borra los datos -->
+    <property name="hibernate.hbm2ddl.auto">update</property>
+
+    <!-- Mapeo por anotaciones: se indica la clase, no un .hbm.xml -->
+    <mapping class="es.studium.tienda.Videojuegos"/>
+  </session-factory>
+</hibernate-configuration>
